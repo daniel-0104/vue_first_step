@@ -56,6 +56,12 @@
           <option value="Clothing">Clothing</option>
         </select>
       </div>
+      <div>
+        <input type="file" accept="image/*" @change="previewImage">
+        <div v-if="imagePreview" class="mt-3">
+          <img :src="imagePreview" alt="product image" width="80" class="img-thumbnail">
+        </div>
+      </div>
       <div class="d-flex gap-2">
         <button type="submit" class="btn btn-success w-50 my-3">
           {{ editingId !== null ? 'Update Product' : 'Save Product' }}
@@ -77,11 +83,14 @@
     <h6 class="text-center my-3">Product List ( {{ totalProducts }} )</h6>
     <p class="mb-3">Available Products ( {{ availableProducts }} )</p>
     <div v-for="productItem in filterProduct" :key="productItem.id">
-      <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center">
         <div>
+          <img :src="productItem.image" alt="product image" width="80" class="img-thumbnail">
+        </div>
+        <div class="ms-5">
           <h6>
             {{ productItem.name }} 
-            <button @click="viewDetail(productItem)" class="btn btn-info btn-sm ms-3">View</button>
+            <button @click="viewDetail(productItem)" data-bs-toggle="modal" data-bs-target="#productModal" class="btn btn-info btn-sm ms-3">View</button>
           </h6>
           <h6>$ {{ productItem.price }}</h6>
           <small>category : {{ productItem.category }}</small>
@@ -89,10 +98,10 @@
             {{ productItem.status ? 'Available' : 'Unavailable' }}
           </p>
         </div>
-        <div>
-          <button @click="editProduct(productItem)" class="px-2 py-1 btn btn-primary btn-sm me-2">Edit</button>
-          <button @click="deleteProduct(productItem.id)" class="px-2 py-1 btn btn-danger btn-sm">Delete</button>
-        </div>
+      </div>
+      <div class="d-flex gap-3">
+        <button @click="editProduct(productItem)" class="px-2 py-1 btn btn-primary btn-sm w-50">Edit</button>
+        <button @click="deleteProduct(productItem.id)" class="px-2 py-1 btn btn-danger btn-sm w-50">Delete</button>
       </div>
       <hr>
     </div>
@@ -110,6 +119,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body" v-if="selectedProduct">
+            <img :src="selectedProduct.image" alt="product image" width="80" class="img-thumbnail">
             <h5>{{ selectedProduct.name }}</h5>
             <p>Price: ${{ selectedProduct.price }}</p>
             <p>Category: {{ selectedProduct.category }}</p>
@@ -158,6 +168,8 @@
   const searchText = ref('');
   const selectedCategory = ref('');
   const selectedProduct = ref(null);
+  const productImage = ref(null);
+  const imagePreview = ref('');
 
   function saveProduct() {
     if (productName.value.trim() === '') {
@@ -170,6 +182,10 @@
     }
     if (category.value === '') {
       alert('Please choose a category');
+      return;
+    }
+    if (imagePreview.value === '') {
+      alert('Please choose image');
       return;
     }
 
@@ -194,7 +210,8 @@
         name: productName.value,
         price: productPrice.value,
         status: isAvailable.value,
-        category: category.value
+        category: category.value,
+        image : imagePreview.value
       });
 
       alert('Product saved successfully.');
@@ -205,6 +222,8 @@
     isAvailable.value = false;
     category.value = '';
     editingId.value = null;
+    productImage.value = null;
+    imagePreview.value = '';
   }
 
   const totalProducts = computed(() => {
@@ -235,6 +254,7 @@
     productPrice.value = item.price;
     isAvailable.value = item.status;
     category.value = item.category;
+    imagePreview.value = item.image;
   }
   function deleteProduct(id){
     productList.value = productList.value.filter(
@@ -247,8 +267,18 @@
     isAvailable.value = false;
     category.value = '';
     editingId.value = null;
+    productImage.value = null;
+    imagePreview.value = '';
   }
   function viewDetail(product){
     selectedProduct.value = product;
+  }
+
+  function previewImage(event){
+    const file = event.target.files[0];
+    if(file){
+      productImage.value = file;
+      imagePreview.value = URL.createObjectURL(file);
+    }
   }
 </script>
