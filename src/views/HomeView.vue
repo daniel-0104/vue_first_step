@@ -1,9 +1,11 @@
 <script setup>
-import TheWelcome from '../components/TheWelcome.vue'
+import ProductCard from '../components/ProductCard.vue';
 </script>
 
 <template>
-  <main>
-    <TheWelcome />
-  </main>
+  <div class="container mt-4">
+    <h2>My Products</h2>
+
+    <ProductCard />
+  </div>
 </template>

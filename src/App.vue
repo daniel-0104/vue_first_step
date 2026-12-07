@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h1>Hello Vue!</h1>
+    <!-- <h1>Hello Vue!</h1>
     <p>I am learning Vue 3.</p>
     <p>Hello {{ name }} !</p>
 
@@ -8,7 +8,7 @@
     <p v-if="age < 13">You are a child.</p>
     <p v-else-if="age < 18">You are a teenager.</p>
     <p v-else>You are a adult.</p>
-    <!-- v-show ( Better for frequent toggling & display: none ) -->
+    v-show ( Better for frequent toggling & display: none )
 
     <button @click="increaseAge">Increase Age</button>
     <button @click="decreaseAge">Decrease Age</button>
@@ -38,13 +38,22 @@
       <p>Your name is : {{ username }}</p>
     </div>
     
-    <hr>
+    <hr> -->
+
+    <ProductCard />
 
     <form @submit.prevent="saveProduct">
       <h6 class="text-center mb-3">Add Product</h6>
       <div>
         <input type="text" v-model="productName" placeholder="Enter product name">
-        <input type="number" v-model.number="productPrice" placeholder="Enter product price">
+        <div>
+          <span>Price</span>
+          <input type="number" v-model.number="productPrice" placeholder="Enter product price">
+        </div>
+        <div>
+          <span>Stock</span>
+          <input type="number" v-model.number="productStock" placeholder="Enter product stock" min="0">
+        </div>
         <div>
           <input type="checkbox" v-model="isAvailable">
           <span>Available</span>
@@ -57,16 +66,16 @@
         </select>
       </div>
       <div>
-        <input type="file" accept="image/*" @change="previewImage">
+        <input type="file" ref="imageInput" accept="image/*" @change="previewImage">
         <div v-if="imagePreview" class="mt-3">
           <img :src="imagePreview" alt="product image" width="80" class="img-thumbnail">
         </div>
       </div>
       <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-success w-50 my-3">
+        <button type="submit" class="btn btn-success btn-sm w-50 my-3">
           {{ editingId !== null ? 'Update Product' : 'Save Product' }}
         </button>
-        <button v-if="editingId !== null" type="button" @click="cancelEdit" class="btn btn-secondary w-50 my-3">Cancel Edit</button>
+        <button v-if="editingId !== null" type="button" @click="cancelEdit" class="btn btn-secondary btn-sm w-50 my-3">Cancel Edit</button>
       </div>
     </form>
 
@@ -93,7 +102,8 @@
             <button @click="viewDetail(productItem)" data-bs-toggle="modal" data-bs-target="#productModal" class="btn btn-info btn-sm ms-3">View</button>
           </h6>
           <h6>$ {{ productItem.price }}</h6>
-          <small>category : {{ productItem.category }}</small>
+          <small>category : {{ productItem.category }}</small> <br>
+          <small>stock : {{ productItem.stock }}</small>
           <p :class="productItem.status ? 'text-success' : 'text-danger'">
             {{ productItem.status ? 'Available' : 'Unavailable' }}
           </p>
@@ -139,25 +149,23 @@
 
 <script setup>
   import { computed, ref } from 'vue';
+  import ProductCard from './components/ProductCard.vue';
 
-  const name = 'daniel';
-
-  const age = ref(17);
-  function increaseAge(){
-      age.value++;
-  }
-  function decreaseAge(){
-    age.value--;
-  }
-
-  const fruits = ['Mango', 'Apple', 'Orange' , 'Avocado'];
-  const products = [
-    { id: 1, name: 'Nike Air Max', price: 120 },
-    { id: 2, name: 'Adidas Superstar', price: 90 },
-    { id: 3, name: 'Puma RS-X', price: 100 }
-  ];
-
-  const username = ref('');
+  // const name = 'daniel';
+  // const age = ref(17);
+  // function increaseAge(){
+  //     age.value++;
+  // }
+  // function decreaseAge(){
+  //   age.value--;
+  // }
+  // const fruits = ['Mango', 'Apple', 'Orange' , 'Avocado'];
+  // const products = [
+  //   { id: 1, name: 'Nike Air Max', price: 120 },
+  //   { id: 2, name: 'Adidas Superstar', price: 90 },
+  //   { id: 3, name: 'Puma RS-X', price: 100 }
+  // ];
+  // const username = ref('');
 
   const productName = ref('');
   const productPrice = ref(0);
@@ -170,6 +178,8 @@
   const selectedProduct = ref(null);
   const productImage = ref(null);
   const imagePreview = ref('');
+  const imageInput = ref(null);
+  const productStock = ref(0);
 
   function saveProduct() {
     if (productName.value.trim() === '') {
@@ -188,6 +198,10 @@
       alert('Please choose image');
       return;
     }
+    if (productStock.value <= 0) {
+      alert('Please enter stock number');
+      return;
+    }
 
     if (editingId.value !== null) {
       const index = productList.value.findIndex(
@@ -199,7 +213,9 @@
         name: productName.value,
         price: productPrice.value,
         status: isAvailable.value,
-        category: category.value
+        category: category.value,
+        image : imagePreview.value,
+        stock : productStock.value
       };
 
       alert('Product updated successfully.');
@@ -211,7 +227,8 @@
         price: productPrice.value,
         status: isAvailable.value,
         category: category.value,
-        image : imagePreview.value
+        image : imagePreview.value,
+        stock : productStock.value
       });
 
       alert('Product saved successfully.');
@@ -224,6 +241,10 @@
     editingId.value = null;
     productImage.value = null;
     imagePreview.value = '';
+    if (imageInput.value) {
+      imageInput.value.value = '';
+    }
+    productStock.value = 0;
   }
 
   const totalProducts = computed(() => {
@@ -255,6 +276,7 @@
     isAvailable.value = item.status;
     category.value = item.category;
     imagePreview.value = item.image;
+    productStock.value = item.stock
   }
   function deleteProduct(id){
     productList.value = productList.value.filter(
@@ -269,6 +291,10 @@
     editingId.value = null;
     productImage.value = null;
     imagePreview.value = '';
+    if (imageInput.value) {
+      imageInput.value.value = '';
+    }
+    productStock.value = 0;
   }
   function viewDetail(product){
     selectedProduct.value = product;
